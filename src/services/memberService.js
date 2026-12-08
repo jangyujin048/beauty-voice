@@ -1,7 +1,7 @@
 import supabase from "../api/supabase";
 
 const MEMBER_FIELDS =
-  "id,email,store_id,is_active,created_at,updated_at,full_name,cohort,level,role_title,responsibilities";
+  "id,email,store_id,is_active,created_at,updated_at,full_name,cohort,level,role_title,responsibilities,is_store_leader";
 
 function memberError(error) {
   if (["42703", "PGRST204"].includes(error?.code))
@@ -52,6 +52,7 @@ function profilePayload({
   level,
   roleTitle,
   responsibilities,
+  isStoreLeader,
 }) {
   const payload = {};
   if (fullName !== undefined) {
@@ -94,6 +95,10 @@ function profilePayload({
       );
     payload[key] = text;
   }
+  if (isStoreLeader !== undefined) {
+    if (typeof isStoreLeader !== "boolean") throw new Error("매장 리더 표시 여부를 확인해주세요.");
+    payload.is_store_leader = isStoreLeader;
+  }
   return payload;
 }
 
@@ -105,6 +110,7 @@ export async function createMember({
   level,
   roleTitle,
   responsibilities,
+  isStoreLeader,
 }) {
   const normalizedEmail = email?.trim().toLowerCase();
   if (
@@ -127,6 +133,7 @@ export async function createMember({
         level,
         roleTitle,
         responsibilities,
+  isStoreLeader,
       }),
     })
     .select(MEMBER_FIELDS)
@@ -137,7 +144,7 @@ export async function createMember({
 
 export async function updateMember(
   member,
-  { storeId, isActive, fullName, cohort, level, roleTitle, responsibilities },
+  { storeId, isActive, fullName, cohort, level, roleTitle, responsibilities, isStoreLeader },
 ) {
   if (!member?.id || !member.updated_at)
     throw new Error("수정할 구성원을 다시 선택해주세요.");
@@ -154,6 +161,7 @@ export async function updateMember(
         level,
         roleTitle,
         responsibilities,
+  isStoreLeader,
       }),
     })
     .eq("id", member.id)

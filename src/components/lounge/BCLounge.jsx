@@ -452,10 +452,10 @@ function Organization({ groups, loading, onSelect }) {
       <div className="bcl-org-heading">
         <div>
           <h2>우리 매장, 우리 동료</h2>
-          <p>누가 어떤 일을 맡고 있는지 한눈에 알아보세요.</p>
+          <p>누가 어떤 일을 맡고 있는지 한눈에 알아보세요. 매장 리더 우선 · 레벨 높은 순 · 기수 낮은 순 · 이름순으로 표시됩니다. 운영진 그룹은 리더 우선 정렬을 적용하지 않습니다.</p>
         </div>
         <span className="bcl-org-total">
-          {groups.reduce((sum, g) => sum + g.members.length, 0)}명의 BC
+          {new Set(groups.flatMap(g => g.members.map(member => member.id))).size}명의 BC
         </span>
       </div>
       <div className="bcl-org-filters">
@@ -502,7 +502,9 @@ function Organization({ groups, loading, onSelect }) {
                       <Photo path={p.avatar_path} name={p.name} />
                       <div>
                         <h4>{p.name || "이름 미등록"}</h4>
+                        {group.id !== "operations" && p.is_store_leader && <span className="bcl-leader-badge">매장 리더</span>}
                         <Badges person={p} />
+                        {group.id === "operations" && p.store_id !== "operations" && <p className="bcl-store">{p.store_name}</p>}
                       </div>
                     </div>
                     <span className="bcl-rr-label">담당 역할 · R&amp;R</span>

@@ -172,7 +172,46 @@ await as(b);
 organization = await rpc("bv_lounge_organization");
 assert.equal(organization[0].members.length, 1);
 assert.equal(organization[0].members[0].id, mb);
+// Upgrade an existing installation: preserve profiles and add admin membership projection.
+await db.exec(`reset role;create table admin_users(email text);
+insert into admin_users values(' B@EXAMPLE.TEST '),('b@example.test');
+insert into beauty_voice_stores(id,name) values('operations','운영진');
+insert into beauty_voice_members(id,email,store_id,is_active,full_name,cohort,level) values
+ ('20000000-0000-0000-0000-000000000001','c@example.test','store',true,'Beta',2,5),
+ ('20000000-0000-0000-0000-000000000002','d@example.test','store',true,'alpha',2,5),
+ ('20000000-0000-0000-0000-000000000003','e@example.test','store',true,'First',1,4),
+ ('20000000-0000-0000-0000-000000000004','f@example.test','store',true,'Unset',0,5),
+ ('20000000-0000-0000-0000-000000000005','g@example.test','store',true,'NoLevel',1,null);`);
+const upgrade=await readFile(new URL('../supabase/migrations/20261208_bc_lounge_admin_groups.sql',import.meta.url),'utf8');
+await db.exec(upgrade);await db.exec(upgrade);await as(b);
+organization=await rpc('bv_lounge_organization');
+const storeGroup=organization.find(g=>g.id==='store'),adminGroup=organization.find(g=>g.id==='operations');
+assert.deepEqual(storeGroup.members.map(m=>m.name),['alpha','Beta','라마바','Unset','First','NoLevel']);
+assert.equal(adminGroup.members.length,1);assert.equal(adminGroup.members[0].id,mb);
+assert.equal(adminGroup.members[0].store_name,'매장');assert.equal(adminGroup.members[0].store_id,'store');
+assert.equal(JSON.stringify(organization).includes('email'),false);
+assert.equal(adminGroup.members[0].has_profile,false); // privacy preserved after prior hide
+await db.exec("reset role;delete from admin_users;set role authenticated;");
+organization=await rpc('bv_lounge_organization');assert.equal(organization.find(g=>g.id==='operations').members.length,0);
+assert.ok(organization.find(g=>g.id==='store').members.some(m=>m.id===mb));
+await db.exec("reset role;insert into admin_users values('a@example.test');set role authenticated;");
+assert.equal((await rpc('bv_lounge_organization')).find(g=>g.id==='operations').members.length,0); // paused admin
+await db.exec('reset role;set role anon;');await assert.rejects(rpc('bv_lounge_organization'),e=>e.code==='42501');
+await db.exec('reset role;');
+const leaderSql=await readFile(new URL('../supabase/migrations/20261208_bc_lounge_store_leaders.sql',import.meta.url),'utf8');
+await db.exec(leaderSql);await db.exec(leaderSql);
+assert.equal((await db.query('select count(*)::int n from beauty_voice_members where is_store_leader')).rows[0].n,0);
+await db.exec("update beauty_voice_members set is_store_leader=true where full_name='First';insert into admin_users values('b@example.test'),('e@example.test');");
+await as(b);organization=await rpc('bv_lounge_organization');
+assert.equal(organization.find(g=>g.id==='store').members[0].name,'First');
+assert.deepEqual(organization.find(g=>g.id==='operations').members.map(m=>m.name),['라마바','First']);
+await db.exec("update beauty_voice_members set is_store_leader=true where full_name='Beta'");
+assert.equal((await rpc('bv_lounge_organization')).find(g=>g.id==='store').members.find(m=>m.name==='Beta').is_store_leader,false);
+await db.exec("reset role;update beauty_voice_members set is_store_leader=false where full_name='First';set role authenticated;");
+assert.equal((await rpc('bv_lounge_organization')).find(g=>g.id==='store').members[0].name,'alpha');
 await db.close();
+console.log('PASS: leader default false, store-only precedence, admin group unchanged, unauthorized edits blocked, uncheck restores order');
+console.log('PASS: admin dual membership without duplicate rows, actual store preserved, level/cohort/name order, revocation and paused exclusion');
 console.log(
   "PASS: idempotency, opt-in, concurrency, identity privacy, photo RLS, welcome toggles, comment ownership, moderation, paused and anonymous denial",
 );

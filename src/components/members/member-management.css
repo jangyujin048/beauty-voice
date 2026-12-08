@@ -56,3 +56,6 @@
 .member-management .member-rr-field textarea { width:100%; padding:12px; border:1px solid #dce5f4; border-radius:12px; font:inherit; resize:vertical; }
 .member-management .member-role {display:block;color:#405e86;font-size:14px;margin-top:6px;}
 @media(max-width:640px){.member-management .member-rr-field{grid-column:auto;}}
+.member-management .member-leader-toggle{display:flex;align-items:center;gap:12px;line-height:1.5;}
+.member-management .member-leader-toggle input{width:20px;height:20px;min-height:20px;flex-shrink:0;}
+.member-management .member-leader-toggle small{display:block;font-weight:400;color:#69768e;}

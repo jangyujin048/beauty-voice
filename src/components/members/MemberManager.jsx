@@ -32,6 +32,7 @@ export default function MemberManager() {
   const [level, setLevel] = useState("");
   const [roleTitle, setRoleTitle] = useState("");
   const [responsibilities, setResponsibilities] = useState("");
+  const [isStoreLeader, setIsStoreLeader] = useState(false);
   const [cohortFilter, setCohortFilter] = useState("");
   const [levelFilter, setLevelFilter] = useState("");
   const formRef = useRef(null);
@@ -110,6 +111,7 @@ export default function MemberManager() {
     setLevel("");
     setRoleTitle("");
     setResponsibilities("");
+    setIsStoreLeader(false);
   };
   const save = async (event) => {
     event.preventDefault();
@@ -128,6 +130,7 @@ export default function MemberManager() {
             level,
             roleTitle,
             responsibilities,
+            isStoreLeader,
           })
         : await createMember({
             email,
@@ -137,6 +140,7 @@ export default function MemberManager() {
             level,
             roleTitle,
             responsibilities,
+            isStoreLeader,
           });
       setMembers((previous) =>
         editing
@@ -368,6 +372,7 @@ export default function MemberManager() {
             placeholder="예: 교육 담당 · 조직문화 담당"
           />
         </label>
+        <label className="member-leader-toggle"><input type="checkbox" checked={isStoreLeader} onChange={e=>setIsStoreLeader(e.target.checked)} disabled={busy}/><span>매장 리더<small>매장 조직도에 우선 표시됩니다. 운영진 권한과는 별개입니다.</small></span></label>
         <label className="member-rr-field">
           담당 업무
           <textarea
@@ -498,6 +503,7 @@ export default function MemberManager() {
                         : `Lv${member.level}`}
                   </span>
                 </div>
+                {member.is_store_leader && <span className="member-badge">매장 리더</span>}
                 <span className="member-role">
                   {member.role_title || "담당 역할 미등록"}
                 </span>
@@ -528,6 +534,7 @@ export default function MemberManager() {
                     setLevel(member.level == null ? "" : String(member.level));
                     setRoleTitle(member.role_title || "");
                     setResponsibilities(member.responsibilities || "");
+                    setIsStoreLeader(Boolean(member.is_store_leader));
                     formRef.current?.scrollIntoView({
                       behavior: "smooth",
                       block: "center",

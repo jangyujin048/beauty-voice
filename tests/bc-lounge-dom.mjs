@@ -70,7 +70,7 @@ async function fill(el, value) {
 }
 await tick();
 await tick();
-assert.equal(w.document.querySelectorAll(".bcl-org-card").length, 2);
+assert.equal(w.document.querySelectorAll(".bcl-org-card").length, 3);
 assert.match(
   w.document.querySelector(".bcl-organization").textContent,
   /教育|교육 담당/,
@@ -79,7 +79,11 @@ await fill(
   w.document.querySelector('[placeholder="이름 또는 담당 업무로 찾기"]'),
   "조직문화",
 );
-assert.equal(w.document.querySelectorAll(".bcl-org-card").length, 1);
+assert.equal(w.document.querySelectorAll(".bcl-org-card").length, 2);
+assert.equal(w.document.querySelector('[aria-label="운영진"] .bcl-leader-badge'),null);
+assert.ok(w.document.querySelector('.bcl-leader-badge'));
+assert.match(w.document.querySelector(".bcl-org-total").textContent,/2명의 BC/);
+assert.match(w.document.querySelector('[aria-label="운영진"]').textContent,/컬러 그라운드 홍대/);
 await click("BC 소개 · 인사");
 assert.equal(w.document.querySelectorAll(".bcl-card").length, 1);
 await click("내 소개 작성");

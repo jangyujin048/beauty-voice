@@ -69,3 +69,12 @@ await test('role and responsibilities normalize and are omitted on status-only u
  await assert.rejects(members.createMember({email:'a@example.test',storeId:'seongsu',roleTitle:'a'.repeat(81)}));
  await assert.rejects(members.createMember({email:'a@example.test',storeId:'seongsu',responsibilities:'a'.repeat(501)}));
 });
+await test('store leader is boolean display metadata and status-only updates preserve it',async()=>{
+ await members.createMember({email:'leader@example.test',storeId:'seongsu',isStoreLeader:true});
+ assert.equal(state.calls[0].payload.is_store_leader,true);assert.equal(state.calls[0].payload.is_admin,undefined);
+ await members.updateMember({id:'m',updated_at:'v'},{storeId:'seongsu',isActive:true,isStoreLeader:false});
+ assert.equal(state.calls[1].payload.is_store_leader,false);
+ await members.updateMember({id:'m',updated_at:'v'},{storeId:'seongsu',isActive:false});
+ assert.equal(state.calls[2].payload.is_store_leader,undefined);
+ await assert.rejects(members.createMember({email:'x@example.test',storeId:'seongsu',isStoreLeader:'true'}));
+});

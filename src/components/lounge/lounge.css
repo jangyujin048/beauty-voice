@@ -602,3 +602,4 @@
 .bcl-org-branches:after {content:'';position:absolute;top:18px;left:calc(50% / var(--bcl-active-cols));right:calc(50% / var(--bcl-active-cols));border-top:2px solid #dce6f4;}
 @media(max-width:1050px){.bcl-org-branches{--bcl-active-cols:var(--bcl-org-tablet,2);}}
 @media(max-width:600px){.bcl-org-branches{--bcl-active-cols:1;}.bcl-org-card{max-width:none;}}
+.bcl-leader-badge{display:inline-block;background:#fff1d8;color:#805b16;font-size:11px;font-weight:700;border-radius:7px;padding:4px 8px;margin-bottom:8px;}
