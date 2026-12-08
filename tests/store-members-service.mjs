@@ -61,3 +61,11 @@ await test('status-only change does not erase identity',async()=>{
  await members.updateMember({id:'m',updated_at:'v'},{storeId:'seongsu',isActive:false});
  const x=state.calls[0].payload;assert.equal(x.full_name,undefined);assert.equal(x.cohort,undefined);assert.equal(x.level,undefined);
 });
+await test('role and responsibilities normalize and are omitted on status-only update',async()=>{
+ await members.createMember({email:'a@example.test',storeId:'seongsu',roleTitle:' 교육 담당 ',responsibilities:' 신규 교육 '});
+ assert.equal(state.calls[0].payload.role_title,'교육 담당');assert.equal(state.calls[0].payload.responsibilities,'신규 교육');
+ await members.updateMember({id:'m',updated_at:'v'},{storeId:'seongsu',isActive:false});
+ assert.equal(state.calls[1].payload.role_title,undefined);assert.equal(state.calls[1].payload.responsibilities,undefined);
+ await assert.rejects(members.createMember({email:'a@example.test',storeId:'seongsu',roleTitle:'a'.repeat(81)}));
+ await assert.rejects(members.createMember({email:'a@example.test',storeId:'seongsu',responsibilities:'a'.repeat(501)}));
+});

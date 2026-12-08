@@ -13,6 +13,7 @@ import VoiceDetail from "./components/admin/VoiceDetail";
 import FAQ from "./components/faq/FAQ";
 import Notice from "./components/notice/Notice";
 import Thanks from "./components/thanks/Thanks";
+import BCLounge from "./components/lounge/BCLounge";
 import Insight from "./components/insight/Insight";
 import BeautyVoiceBoard from "./components/board/BeautyVoiceBoard";
 import LoginButton from "./components/auth/LoginButton";
@@ -845,6 +846,7 @@ async function checkMyReplies(e) {
   <span>Beauty Mission</span>
 </button>
 
+        <button onClick={() => setTab("lounge")} className={tab === "lounge" ? "active" : ""}><MessageCircle size={18}/> BC 라운지</button>
         <button onClick={() => setTab("thanks")} className={tab === "thanks" ? "active" : ""}><Heart size={18}/> Thanks</button>
         <button onClick={() => setTab("faq")} className={tab === "faq" ? "active" : ""}><BookOpen size={18}/> FAQ</button>
         <button type="button" onClick={() => setTab("insight")} className={tab === "insight" ? "active" : ""}><BookOpen size={18}/> BC 인사이트</button>
@@ -894,6 +896,7 @@ async function checkMyReplies(e) {
               <button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="전체 메뉴 닫기"><X size={22} /></button>
             </div>
             <nav className="mobileMoreNav">
+              <button type="button" className={tab === "lounge" ? "active" : ""} onClick={() => { setTab("lounge"); setMobileMenuOpen(false); }}><MessageCircle size={19}/> BC 라운지</button>
               <button type="button" className={tab === "notice" ? "active" : ""} onClick={() => { setTab("notice"); setMobileMenuOpen(false); }}><Bell size={19}/> 공지사항</button>
               <button type="button" className={tab === "faq" ? "active" : ""} onClick={() => { setTab("faq"); setMobileMenuOpen(false); }}><BookOpen size={19}/> FAQ</button>
               <button type="button" className={tab === "insight" ? "active" : ""} onClick={() => { setTab("insight"); setMobileMenuOpen(false); }}><BookOpen size={19}/> BC 인사이트</button>
@@ -1326,6 +1329,7 @@ async function checkMyReplies(e) {
   />
 )}
 
+      {tab === "lounge" && <BCLounge />}
       {tab === "insight" && (
   <Insight
     insights={insights}
