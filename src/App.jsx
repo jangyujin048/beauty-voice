@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import supabase from "./api/supabase";
 import { normalizeVoice, loadVoices } from "./api/voiceApi";
-import { Bell, MessageCircle, Heart, BookOpen, Send, Lock, CheckCircle2, Inbox, RefreshCw, Trophy, CalendarDays, Menu, X, Home } from "lucide-react";
+import { Bell, MessageCircle, Heart, BookOpen, Send, Lock, CheckCircle2, Inbox, RefreshCw, Trophy, CalendarDays, Menu, X, Users } from "lucide-react";
 import "./style.css";
 import AdminFilters from "./components/admin/AdminFilters";
 import DashboardStats from "./components/admin/DashboardStats";
@@ -1451,8 +1451,8 @@ async function checkMyReplies(e) {
       </main>
 
       <nav className="mobileBottomNav" aria-label="모바일 주요 메뉴">
-        <button type="button" aria-label="홈" onClick={() => setTab("home")} className={tab === "home" ? "active" : ""}><Home size={21}/><span>홈</span></button>
         <button type="button" aria-label="Beauty Voice" onClick={() => setTab("voice")} className={tab === "voice" ? "active" : ""}><MessageCircle size={21}/><span>Voice</span></button>
+        <button type="button" aria-label="BC 라운지" onClick={() => setTab("lounge")} className={tab === "lounge" ? "active" : ""}><Users size={21}/><span>BC 라운지</span></button>
         <button type="button" aria-label="Beauty Mission" onClick={() => setTab("challenge")} className={tab === "challenge" ? "active" : ""}><Trophy size={21}/><span>Mission</span></button>
         <button type="button" aria-label="Thanks" onClick={() => setTab("thanks")} className={tab === "thanks" ? "active" : ""}><Heart size={21}/><span>Thanks</span></button>
         <button type="button" aria-label="My Voice" onClick={() => setTab("myVoice")} className={tab === "myVoice" ? "active" : ""}><Inbox size={21}/><span>My</span></button>
