@@ -3786,10 +3786,38 @@ textarea { min-height: 160px; resize: vertical; }
 .authMyVoiceButton span { flex: 1; }
 .desktopBrandButton:focus-visible, .authMyVoiceButton:focus-visible { outline: 2px solid #315a9c; outline-offset: 3px; }
 
-.my-role-card { padding: 22px; margin-bottom: 24px; }
-.my-role-card form, .my-role-card label { display: flex; flex-direction: column; gap: 10px; }
-.my-role-card form { gap: 16px; }
-.my-role-card input, .my-role-card textarea { width: 100%; box-sizing: border-box; }
-.my-role-card button { align-self: flex-start; }
-.my-role-card [role="alert"] { color: #b42318; }
-.my-role-card [role="status"] { color: #216044; }
+/* Scoped to the member's role editor. */
+.my-role-card { padding: 26px; margin-bottom: 24px; border: 1px solid #dde5f3; border-radius: 22px; background: #fff; }
+.my-role-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.my-role-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #edf2fc; color: #23477e; }
+.my-role-header h3 { margin: 0; font-size: 18px; line-height: 1.4; color: #202c42; }
+.my-role-header p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: #738097; }
+.my-role-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 6px 10px; border-radius: 20px; background: #f2f5fa; color: #546783; font-size: 11px; white-space: nowrap; }
+.my-role-card .my-role-notice { margin: 18px 0 22px; padding: 11px 14px; border-radius: 10px; background: #f5f8fd; color: #60718d; font-size: 12px; line-height: 1.6; }
+.my-role-card form, .my-role-card label { display: flex; flex-direction: column; gap: 9px; }
+.my-role-card form { gap: 20px; }
+.my-role-label { display: flex; align-items: center; justify-content: space-between; color: #34445e; font-size: 13px; font-weight: 700; }
+.my-role-label small { font-size: 11px; font-weight: 400; color: #78869c; font-variant-numeric: tabular-nums; }
+.my-role-card input, .my-role-card textarea { display: block; width: 100%; box-sizing: border-box; border: 1px solid #dce4f0; border-radius: 12px; background: #f9fbfe; padding: 13px 15px; color: #28364d; font: inherit; font-size: 14px; line-height: 1.7; box-shadow: none; transition: border-color .15s, box-shadow .15s; }
+.my-role-card input { min-height: 48px; }
+.my-role-card textarea { min-height: 190px; resize: vertical; }
+.my-role-card input::placeholder, .my-role-card textarea::placeholder { color: #8a96a9; }
+.my-role-card input:focus, .my-role-card textarea:focus { outline: none; border-color: #6a8fc5; box-shadow: 0 0 0 3px #eaf0fa; background: #fff; }
+.my-role-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid #edf0f5; }
+.my-role-footer p { margin: 0; font-size: 11px; color: #78869c; line-height: 1.7; }
+.my-role-card .my-role-save { display: inline-flex; justify-content: center; align-items: center; gap: 7px; flex-shrink: 0; border: 0; border-radius: 12px; padding: 12px 18px; min-height: 44px; background: #193e7b; color: white; font-size: 13px; font-weight: 700; cursor: pointer; }
+.my-role-card .my-role-save:hover { background: #102e60; }
+.my-role-card .my-role-save:focus-visible { outline: 3px solid #a9c1e4; outline-offset: 3px; }
+.my-role-card button:disabled { opacity: .6; cursor: wait; }
+.my-role-card [role="alert"], .my-role-card [role="status"] { padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.my-role-card [role="alert"] { color: #b42318; background: #fff3f1; }
+.my-role-card [role="status"] { color: #216044; background: #edf8f1; }
+@media (max-width: 600px) {
+ .my-role-card { padding: 18px; border-radius: 18px; }
+ .my-role-header { gap: 10px; }
+ .my-role-header h3 { font-size: 16px; }
+ .my-role-badge { margin-left: 54px; }
+ .my-role-card input, .my-role-card textarea { font-size: 16px; }
+ .my-role-footer { flex-direction: column; align-items: stretch; gap: 12px; }
+ .my-role-card .my-role-save { width: 100%; }
+}
