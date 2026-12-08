@@ -8,6 +8,8 @@ import React, {
 import { RefreshCw, Users } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import {
+  getAdminDirectory,
+  setMemberAdmin,
   createMember,
   deleteMember,
   getMembers,
@@ -19,6 +21,7 @@ import "./member-management.css";
 
 export default function MemberManager() {
   const { user, canReplyOfficial } = useAuth();
+  const [adminDirectory, setAdminDirectory] = useState(null);
   const [members, setMembers] = useState([]);
   const [stores, setStores] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -54,12 +57,14 @@ export default function MemberManager() {
     setIsLoading(true);
     setError("");
     try {
-      const [nextMembers, nextStores] = await Promise.all([
+      const [nextMembers, nextStores, nextDirectory] = await Promise.all([
         getMembers(),
         getStores({ includeOperations: true }),
+        getAdminDirectory(),
       ]);
       if (request !== requestId.current) return;
       setMembers(nextMembers);
+      setAdminDirectory(nextDirectory);
       setStores(nextStores);
     } catch (cause) {
       if (request !== requestId.current) return;
@@ -161,6 +166,18 @@ export default function MemberManager() {
     }
   };
 
+  const changeAdmin = async (member, enabled) => {
+    if(actionInFlight.current || !adminDirectory?.can_manage) return;
+    if(!window.confirm(`${member.full_name || member.email}님의 운영진 권한을 ${enabled ? "부여" : "회수"}할까요?\n소속 매장과 일반 구성원 이용 자격은 유지됩니다.`)) return;
+    actionInFlight.current=true; setBusy(true);setError("");setMessage("");
+    try {
+      await setMemberAdmin(member.id,enabled);
+      await load();
+      setMessage(enabled ? "운영진 권한이 부여되었습니다." : "운영진 권한이 회수되었습니다.");
+    } catch(cause) {setError(cause.message || "권한을 변경하지 못했습니다.");}
+    finally {actionInFlight.current=false;setBusy(false);}
+  };
+
   const toggleActive = async (member) => {
     if (actionInFlight.current || !canReplyOfficial) return;
     actionInFlight.current = true;
@@ -259,7 +276,7 @@ export default function MemberManager() {
       <p className="sub">
         운영진도 활성 구성원으로 등록되어야 사이트를 이용할 수 있습니다. 이용
         중지 시 사이트 접근이 제한되며 기존 기록은 남습니다. ‘운영진’ 소속은
-        기존 운영진 계정에만 지정할 수 있고, 새 운영진 권한을 부여하지 않습니다.
+        기존 운영진 계정에만 지정할 수 있고, 새 운영진 권한을 부여하지 않습니다. 권한 지정·회수는 총괄 관리자만 할 수 있습니다. 이용 중지는 기존 권한을 보존하므로 영구 회수하려면 권한 회수도 진행해주세요.
       </p>
       {error && (
         <p role="alert" className="member-error">
@@ -483,7 +500,9 @@ export default function MemberManager() {
         <div className="empty">조건에 맞는 구성원이 없습니다.</div>
       ) : (
         <div className="member-list">
-          {filtered.map((member) => (
+          {filtered.map((member) => {
+            const permission = adminDirectory?.roles?.find(r=>r.email===member.email)?.role || "member";
+            return (
             <article className="card member-row" key={member.id}>
               <div>
                 <div className="member-identity">
@@ -503,6 +522,7 @@ export default function MemberManager() {
                         : `Lv${member.level}`}
                   </span>
                 </div>
+                <span className="member-badge">{permission === "owner" ? "총괄 관리자" : permission === "admin" ? "운영진" : "일반 구성원"}</span>
                 {member.is_store_leader && <span className="member-badge">매장 리더</span>}
                 <span className="member-role">
                   {member.role_title || "담당 역할 미등록"}
@@ -519,6 +539,11 @@ export default function MemberManager() {
                 </span>
               </div>
               <div className="member-actions">
+                {adminDirectory?.can_manage && permission !== "owner" && (
+                  <button type="button" className="soft" disabled={busy || (!member.is_active && permission === "member")} onClick={()=>changeAdmin(member,permission !== "admin")}>
+                    {permission === "admin" ? "권한 회수" : "운영진 지정"}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="soft"
@@ -552,7 +577,7 @@ export default function MemberManager() {
                   type="button"
                   className="soft"
                   disabled={
-                    busy ||
+                    busy || permission === "owner" ||
                     member.email.toLowerCase() === user?.email?.toLowerCase()
                   }
                   title={
@@ -568,7 +593,7 @@ export default function MemberManager() {
                   type="button"
                   className="member-delete-button"
                   disabled={
-                    busy ||
+                    busy || permission === "owner" ||
                     member.email.toLowerCase() === user?.email?.toLowerCase()
                   }
                   onClick={() => removeMember(member)}
@@ -577,7 +602,7 @@ export default function MemberManager() {
                 </button>
               </div>
             </article>
-          ))}
+          );})}
         </div>
       )}
     </section>

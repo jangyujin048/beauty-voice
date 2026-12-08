@@ -186,3 +186,13 @@ export async function deleteMember(member) {
 
   return member.id;
 }
+
+export async function getAdminDirectory() {
+  const {data,error}=await supabase.rpc("bv_admin_directory");
+  if(error) throw new Error(["PGRST202","42883"].includes(error.code) ? "운영진 권한 관리 SQL을 먼저 적용해주세요." : error.message);
+  return data;
+}
+export async function setMemberAdmin(memberId, enabled) {
+  const {error}=await supabase.rpc("bv_set_admin",{p_member_id:memberId,p_enabled:enabled});
+  if(error) throw error;
+}
