@@ -819,37 +819,21 @@ async function checkMyReplies(e) {
   return (
     <div className="app">
       <aside className="sidebar">
-        <div className="brand">
-          <div className="logo">BV</div>
-          <div>
-            <h1>Beauty Voice</h1>
-            <p>메이크업 BC 전용 소통 공간</p>
-          </div>
-        </div>
+        <button type="button" className="brand desktopBrandButton" onClick={() => setTab("home")} aria-label="Beauty Voice 홈으로 이동" aria-current={tab === "home" ? "page" : undefined}>
+          <span className="logo">BV</span>
+          <span className="desktopBrandText">
+            <strong>Beauty Voice</strong>
+            <small>메이크업 BC 전용 소통 공간</small>
+          </span>
+        </button>
 
-        <button onClick={() => setTab("home")} className={tab === "home" ? "active" : ""}><Bell size={18}/> 홈</button>
-        <button onClick={() => setTab("notice")} className={tab === "notice" ? "active" : ""}><Bell size={18}/> 공지사항</button>
-        <button onClick={() => setTab("voice")} className={tab === "voice" ? "active" : ""}><MessageCircle size={18}/> Beauty Voice</button>
-<button
-  onClick={() => setTab("myVoice")}
-  className={tab === "myVoice" ? "active" : ""}
->
-  <Inbox size={18} />
-  <span>My Voice</span>
-</button>
-
-<button
-  onClick={() => setTab("challenge")}
-  className={tab === "challenge" ? "active" : ""}
->
-  <Trophy size={18} />
-  <span>Beauty Mission</span>
-</button>
-
-        <button onClick={() => setTab("lounge")} className={tab === "lounge" ? "active" : ""}><MessageCircle size={18}/> BC 라운지</button>
-        <button onClick={() => setTab("thanks")} className={tab === "thanks" ? "active" : ""}><Heart size={18}/> Thanks</button>
-        <button onClick={() => setTab("faq")} className={tab === "faq" ? "active" : ""}><BookOpen size={18}/> FAQ</button>
-        <button type="button" onClick={() => setTab("insight")} className={tab === "insight" ? "active" : ""}><BookOpen size={18}/> BC 인사이트</button>
+        <button type="button" onClick={() => setTab("notice")} className={tab === "notice" ? "active" : ""} aria-current={tab === "notice" ? "page" : undefined}><Bell size={18}/> 공지사항</button>
+        <button type="button" onClick={() => setTab("voice")} className={tab === "voice" ? "active" : ""} aria-current={tab === "voice" ? "page" : undefined}><MessageCircle size={18}/> Beauty Voice</button>
+        <button type="button" onClick={() => setTab("lounge")} className={tab === "lounge" ? "active" : ""} aria-current={tab === "lounge" ? "page" : undefined}><Users size={18}/> BC 라운지</button>
+        <button type="button" onClick={() => setTab("challenge")} className={tab === "challenge" ? "active" : ""} aria-current={tab === "challenge" ? "page" : undefined}><Trophy size={18}/> Beauty Mission</button>
+        <button type="button" onClick={() => setTab("thanks")} className={tab === "thanks" ? "active" : ""} aria-current={tab === "thanks" ? "page" : undefined}><Heart size={18}/> Thanks</button>
+        <button type="button" onClick={() => setTab("insight")} className={tab === "insight" ? "active" : ""} aria-current={tab === "insight" ? "page" : undefined}><BookOpen size={18}/> BC 인사이트</button>
+        <button type="button" onClick={() => setTab("faq")} className={tab === "faq" ? "active" : ""} aria-current={tab === "faq" ? "page" : undefined}><BookOpen size={18}/> FAQ</button>
 
 {/* BEAUTY LAB - 잠정 보류
 <button
@@ -867,7 +851,7 @@ async function checkMyReplies(e) {
     paddingTop: 20,
   }}
 >
-  <LoginButton />
+  <LoginButton onMyVoice={() => setTab("myVoice")} myVoiceActive={tab === "myVoice"} />
   <InstallApp /><PushSettings />
 </div>
       </aside>

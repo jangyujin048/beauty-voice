@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LogIn, LogOut } from "lucide-react";
+import { LogIn, LogOut, Inbox, ChevronRight } from "lucide-react";
 
 import { useAuth } from "../../contexts/AuthContext";
 import {
@@ -7,7 +7,7 @@ import {
   signOut,
 } from "../../services/authService";
 
-export default function LoginButton() {
+export default function LoginButton({ onMyVoice, myVoiceActive = false }) {
   const {
     user,
     isLoggedIn,
@@ -101,6 +101,12 @@ export default function LoginButton() {
         <span>로그인 중</span>
       </div>
     </div>
+
+    {onMyVoice && (
+      <button type="button" className={`authMyVoiceButton${myVoiceActive ? " active" : ""}`} onClick={onMyVoice} aria-current={myVoiceActive ? "page" : undefined}>
+        <Inbox size={17} /><span>My Voice 바로가기</span><ChevronRight size={16} />
+      </button>
+    )}
 
     <button
       type="button"

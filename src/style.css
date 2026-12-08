@@ -3764,3 +3764,16 @@ textarea { min-height: 160px; resize: vertical; }
   cursor: not-allowed;
   transform: none;
 }
+/* Desktop navigation: home in the brand, personal activity in the account card. */
+.sidebar > .desktopBrandButton {
+  padding: 0; margin-bottom: 32px; gap: 12px; min-height: 46px;
+  white-space: normal; border-radius: 12px; flex-shrink: 0;
+}
+.sidebar > .desktopBrandButton:hover { background: transparent; }
+.desktopBrandButton .logo { flex-shrink: 0; }
+.desktopBrandText { display: flex !important; flex-direction: column; min-width: 0; }
+.desktopBrandText strong { font-size: 20px; color: #1d2433; }
+.desktopBrandText small { margin-top: 4px; font-size: 12px; color: #667085; font-weight: 400; }
+.sidebar .authMyVoiceButton { margin: 0; padding: 10px; font-size: 13px; border: 1px solid #dde5f3; }
+.authMyVoiceButton span { flex: 1; }
+.desktopBrandButton:focus-visible, .authMyVoiceButton:focus-visible { outline: 2px solid #315a9c; outline-offset: 3px; }
