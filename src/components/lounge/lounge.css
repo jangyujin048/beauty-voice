@@ -603,3 +603,33 @@
 @media(max-width:1050px){.bcl-org-branches{--bcl-active-cols:var(--bcl-org-tablet,2);}}
 @media(max-width:600px){.bcl-org-branches{--bcl-active-cols:1;}.bcl-org-card{max-width:none;}}
 .bcl-leader-badge{display:inline-block;background:#fff1d8;color:#805b16;font-size:11px;font-weight:700;border-radius:7px;padding:4px 8px;margin-bottom:8px;}
+/* Compact organization cards: overview first, duties on demand. */
+.bcl-org-branches{align-items:start;gap:14px;padding-top:18px;}
+.bcl-org-branches:before,.bcl-org-branches:after,.bcl-org-card:before{display:none;}
+.bcl-store-node{margin:0;background:transparent;border:0;padding:0;width:auto;justify-content:flex-start;}
+.bcl-org-store{padding:24px;}
+.bcl-org-card.bcl-compact-card{display:block;max-width:none;padding:0;border-radius:16px;box-shadow:none;overflow:hidden;}
+.bcl-card-summary{display:block;list-style:none;cursor:pointer;padding:18px;}
+.bcl-card-summary::-webkit-details-marker{display:none;}
+.bcl-card-summary::marker{content:'';}
+.bcl-card-summary:hover{background:#f7f9fd;}
+.bcl-card-summary:focus-visible{outline:3px solid #7a9dd9;outline-offset:-3px;border-radius:16px;}
+.bcl-compact-person{display:flex;align-items:center;gap:12px;}
+.bcl-compact-person .bcl-avatar{width:48px;height:48px;border-radius:15px;font-size:23px;}
+.bcl-compact-identity{min-width:0;flex:1;}
+.bcl-name-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.bcl-name-row h4{font-size:16px;margin:0;overflow-wrap:anywhere;line-height:1.4;}
+.bcl-name-row .bcl-leader-badge{margin:0;white-space:nowrap;padding:3px 6px;font-size:10px;}
+.bcl-compact-meta{font-size:12px;color:#728099;margin:5px 0 0;line-height:1.5;}
+.bcl-compact-store{font-size:11px;color:#7b879a;margin:4px 0 0;line-height:1.4;}
+.bcl-compact-role{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px;color:#31517e;font-size:13px;line-height:1.5;}
+.bcl-compact-role>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bcl-card-chevron{font-size:24px;line-height:1;color:#8b99af;transition:transform .15s;}
+.bcl-compact-card[open] .bcl-card-chevron{transform:rotate(90deg);}
+.bcl-compact-card[open] .bcl-compact-role>span:first-child{white-space:normal;overflow-wrap:anywhere;}
+.bcl-card-expanded{border-top:1px solid #edf1f7;padding:16px 18px;background:#fbfcfe;}
+.bcl-card-expanded h5{font-size:12px;color:#728099;margin:0 0 8px;}
+.bcl-card-expanded p{font-size:13px;color:#53637d;margin:0;}
+.bcl-card-expanded button{margin-top:14px;font-size:12px;padding:8px 10px;}
+@media(max-width:600px){.bcl-org-store{padding:18px 14px;}.bcl-card-summary{padding:16px;}}
+@media(prefers-reduced-motion:reduce){.bcl-card-chevron{transition:none;}}

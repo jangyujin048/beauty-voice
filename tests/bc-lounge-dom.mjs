@@ -71,6 +71,13 @@ async function fill(el, value) {
 await tick();
 await tick();
 assert.equal(w.document.querySelectorAll(".bcl-org-card").length, 3);
+assert.equal(w.document.querySelectorAll('.bcl-compact-card[open]').length,0);
+assert.match(w.document.querySelector('.bcl-name-row h4').textContent,/님$/);
+const compact=w.document.querySelector('.bcl-compact-card');
+compact.querySelector('summary').click();await tick();assert.equal(compact.open,true);
+assert.match(compact.querySelector('.bcl-card-expanded').textContent,/신규 BC 교육/);
+compact.querySelector('summary').click();await tick();assert.equal(compact.open,false);
+
 assert.match(
   w.document.querySelector(".bcl-organization").textContent,
   /教育|교육 담당/,

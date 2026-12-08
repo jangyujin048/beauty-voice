@@ -431,6 +431,28 @@ function Detail({ person, me, isAdmin, onBack, onRefresh, onEdit }) {
     </div>
   );
 }
+// Presentation only: preserve the administrator-entered name in storage.
+function organizationName(value) {
+  const cleaned = (value || "").trim().replace(/^뷰티컨설턴트\s*[_＿]\s*/, "");
+  const nickname = cleaned.match(/\s*[（(]([A-Za-z][A-Za-z .'-]*)[)）]\s*$/);
+  const name = (nickname ? cleaned.slice(0, nickname.index) : cleaned).trim().replace(/님$/, "").trim();
+  return { name: name || "이름 미등록", nickname: nickname?.[1] || "", label: name ? `${name}님` : "이름 미등록" };
+}
+function OrganizationCard({ person: p, groupId, onSelect }) {
+  const display = organizationName(p.name);
+  const metadata = [display.nickname, p.level > 0 ? `Lv${p.level}` : "", p.cohort > 0 ? `${p.cohort}기` : ""].filter(Boolean);
+  return <details className="bcl-org-card bcl-compact-card">
+    <summary className="bcl-card-summary">
+      <div className="bcl-compact-person"><Photo path={p.avatar_path} name={display.name}/><div className="bcl-compact-identity">
+        <div className="bcl-name-row"><h4>{display.label}</h4>{groupId !== "operations" && p.is_store_leader && <span className="bcl-leader-badge">매장 리더</span>}</div>
+        {metadata.length > 0 && <p className="bcl-compact-meta">{metadata.join(" · ")}</p>}
+        {groupId === "operations" && p.store_id !== "operations" && <p className="bcl-compact-store">{p.store_name}</p>}
+      </div></div>
+      <div className="bcl-compact-role"><span>{p.role_title || "담당 역할 등록 예정"}</span><span className="bcl-card-chevron" aria-hidden="true">›</span></div>
+    </summary>
+    <div className="bcl-card-expanded"><h5>담당 업무</h5><p className="bcl-pre">{p.responsibilities || "담당 업무를 아직 등록하지 않았어요."}</p>{p.has_profile && <button type="button" onClick={()=>onSelect(p.id)}>개인 소개 · 인사 보기 →</button>}</div>
+  </details>;
+}
 function Organization({ groups, loading, onSelect }) {
   const [query, setQuery] = useState("");
   const [store, setStore] = useState("");
@@ -496,37 +518,7 @@ function Organization({ groups, loading, onSelect }) {
             </div>
             {group.shown.length ? (
               <div className="bcl-org-branches" style={{"--bcl-org-cols": Math.min(group.shown.length, 3), "--bcl-org-tablet": Math.min(group.shown.length, 2)}}>
-                {group.shown.map((p) => (
-                  <article className="bcl-org-card" key={p.id}>
-                    <div className="bcl-org-person">
-                      <Photo path={p.avatar_path} name={p.name} />
-                      <div>
-                        <h4>{p.name || "이름 미등록"}</h4>
-                        {group.id !== "operations" && p.is_store_leader && <span className="bcl-leader-badge">매장 리더</span>}
-                        <Badges person={p} />
-                        {group.id === "operations" && p.store_id !== "operations" && <p className="bcl-store">{p.store_name}</p>}
-                      </div>
-                    </div>
-                    <span className="bcl-rr-label">담당 역할 · R&amp;R</span>
-                    <strong className="bcl-role-title">
-                      {p.role_title || "담당 역할 등록 예정"}
-                    </strong>
-                    {p.responsibilities && (
-                      <p className="bcl-pre bcl-responsibilities">
-                        {p.responsibilities}
-                      </p>
-                    )}
-                    {p.has_profile ? (
-                      <button onClick={() => onSelect(p.id)}>
-                        소개 보고 인사하기 →
-                      </button>
-                    ) : (
-                      <small className="bcl-profile-pending">
-                        아직 공개된 개인 소개가 없어요
-                      </small>
-                    )}
-                  </article>
-                ))}
+                {group.shown.map(p => <OrganizationCard key={p.id} person={p} groupId={group.id} onSelect={onSelect}/>)}
               </div>
             ) : (
               <p className="bcl-org-empty">
