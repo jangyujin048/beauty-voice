@@ -45,3 +45,19 @@ await test('delete does not silently succeed when RLS hides the row',async()=>{
  state.error={code:'PGRST116'};await assert.rejects(missions.deleteChallengeComment('c1'));assert.equal(state.calls[0].fields,'id');
 });
 console.log(`${n} member/mission service scenarios passed.`);
+await test('profile fields normalize and preserve not-applicable separately from unknown',async()=>{
+ await members.createMember({email:'a@example.test',storeId:'seongsu',fullName:' 김테스트 ',cohort:'7',level:'3'});
+ const x=state.calls[0].payload;assert.equal(x.full_name,'김테스트');assert.equal(x.cohort,7);assert.equal(x.level,3);
+ await members.updateMember({id:'m',updated_at:'v'},{storeId:'seongsu',isActive:true,fullName:'',cohort:'0',level:''});
+ const y=state.calls[1].payload;assert.equal(y.full_name,null);assert.equal(y.cohort,0);assert.equal(y.level,null);
+});
+await test('invalid profile metadata rejected',async()=>{
+ for(const values of [{level:6},{level:-1},{cohort:1.5},{cohort:1000},{fullName:'a'.repeat(81)}]) {
+  await assert.rejects(members.createMember({email:'a@example.test',storeId:'seongsu',...values}));
+ }
+ assert.ok(state.calls.every(call=>!call.payload));
+});
+await test('status-only change does not erase identity',async()=>{
+ await members.updateMember({id:'m',updated_at:'v'},{storeId:'seongsu',isActive:false});
+ const x=state.calls[0].payload;assert.equal(x.full_name,undefined);assert.equal(x.cohort,undefined);assert.equal(x.level,undefined);
+});

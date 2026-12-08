@@ -1,8 +1,9 @@
 import supabase from "../api/supabase";
 
-const MEMBER_FIELDS = "id,email,store_id,is_active,created_at,updated_at";
+const MEMBER_FIELDS = "id,email,store_id,is_active,created_at,updated_at,full_name,cohort,level";
 
 function memberError(error) {
+  if (["42703", "PGRST204"].includes(error?.code)) return new Error("구성원 정보 확장 SQL을 먼저 적용해주세요.");
   if (error?.code === "23505") return new Error("이미 등록된 이메일입니다. 목록에서 해당 구성원을 수정하거나 이용을 재개해주세요.");
   if (error?.code === "42501") return new Error("등록된 운영진만 구성원을 관리할 수 있습니다.");
   if (error?.code === "PGRST116") return new Error("구성원 정보가 변경되었습니다. 새로고침 후 다시 시도해주세요.");
@@ -29,24 +30,43 @@ export async function getMyMissionMembership() {
   return data?.[0] ?? null;
 }
 
-export async function createMember({ email, storeId }) {
+// null = 미등록, 0 = 해당 없음. Names are entered by administrators, never Google metadata.
+function profilePayload({ fullName, cohort, level }) {
+  const payload = {};
+  if (fullName !== undefined) {
+    const name = fullName?.trim() || null;
+    if (name && name.length > 80) throw new Error("이름은 80자 이하로 입력해주세요.");
+    payload.full_name = name;
+  }
+  for (const [key, value, max] of [["cohort", cohort, 999], ["level", level, 5]]) {
+    if (value === undefined) continue;
+    if (value === null || value === "") { payload[key] = null; continue; }
+    if (!/^\d+$/.test(String(value)) || !Number.isInteger(Number(value)) || Number(value) > max) {
+      throw new Error(key === "level" ? "레벨은 Lv1~Lv5 중 선택해주세요." : "기수는 1~999 사이의 정수로 입력해주세요.");
+    }
+    payload[key] = Number(value);
+  }
+  return payload;
+}
+
+export async function createMember({ email, storeId, fullName, cohort, level }) {
   const normalizedEmail = email?.trim().toLowerCase();
   if (!normalizedEmail || normalizedEmail.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     throw new Error("로그인에 사용할 올바른 Google 이메일을 입력해주세요.");
   }
   if (!storeId) throw new Error("소속을 선택해주세요.");
   const { data, error } = await supabase.from("beauty_voice_members")
-    .insert({ email: normalizedEmail, store_id: storeId, is_active: true })
+    .insert({ email: normalizedEmail, store_id: storeId, is_active: true, ...profilePayload({ fullName, cohort, level }) })
     .select(MEMBER_FIELDS).single();
   if (error) throw memberError(error);
   return data;
 }
 
-export async function updateMember(member, { storeId, isActive }) {
+export async function updateMember(member, { storeId, isActive, fullName, cohort, level }) {
   if (!member?.id || !member.updated_at) throw new Error("수정할 구성원을 다시 선택해주세요.");
   if (!storeId || typeof isActive !== "boolean") throw new Error("소속과 이용 상태를 확인해주세요.");
   const { data, error } = await supabase.from("beauty_voice_members")
-    .update({ store_id: storeId, is_active: isActive })
+    .update({ store_id: storeId, is_active: isActive, ...profilePayload({ fullName, cohort, level }) })
     .eq("id", member.id).eq("updated_at", member.updated_at)
     .select(MEMBER_FIELDS).single();
   if (error) throw memberError(error);

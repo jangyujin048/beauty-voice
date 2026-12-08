@@ -43,3 +43,11 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.member-management .member-form, .member-management .member-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.member-management .member-identity { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+.member-management .member-identity strong { overflow-wrap:anywhere; font-size:18px; }
+.member-management .member-badge { font-size:12px; padding:4px 9px; border-radius:999px; background:#edf2fb; color:#244775; }
+.member-management .member-email { color:#667085; }
+@media (max-width: 900px) { .member-management .member-form, .member-management .member-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 640px) { .member-management .member-form, .member-management .member-filters { grid-template-columns:minmax(0,1fr); } }
