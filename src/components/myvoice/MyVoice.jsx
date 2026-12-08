@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../../contexts/AuthContext";
+import MyRole from "./MyRole";
 import BoardDetail from "../board/BoardDetail";
 
 import { getMyPosts } from "../../services/postService";
@@ -358,6 +359,8 @@ export default function MyVoice({ onBack }) {
           새로고침
         </button>
       </div>
+
+      <MyRole key={user?.id} />
 
       <div
         className="card"

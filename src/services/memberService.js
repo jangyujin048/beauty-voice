@@ -196,3 +196,14 @@ export async function setMemberAdmin(memberId, enabled) {
   const {error}=await supabase.rpc("bv_set_admin",{p_member_id:memberId,p_enabled:enabled});
   if(error) throw error;
 }
+
+export async function getMyRole() {
+  const {data,error}=await supabase.rpc("bv_my_role");
+  if(error) throw new Error(["PGRST202","42883"].includes(error.code) ? "담당 업무 설정을 준비 중입니다. 운영진에게 문의해주세요." : error.message);
+  return data;
+}
+export async function saveMyRole(roleTitle,responsibilities,updatedAt) {
+  const {data,error}=await supabase.rpc("bv_save_my_role",{p_role_title:roleTitle,p_responsibilities:responsibilities,p_updated_at:updatedAt});
+  if(error) throw error;
+  return data;
+}

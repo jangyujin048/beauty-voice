@@ -3785,3 +3785,11 @@ textarea { min-height: 160px; resize: vertical; }
 .sidebar .authMyVoiceButton { margin: 0; padding: 10px; font-size: 13px; border: 1px solid #dde5f3; }
 .authMyVoiceButton span { flex: 1; }
 .desktopBrandButton:focus-visible, .authMyVoiceButton:focus-visible { outline: 2px solid #315a9c; outline-offset: 3px; }
+
+.my-role-card { padding: 22px; margin-bottom: 24px; }
+.my-role-card form, .my-role-card label { display: flex; flex-direction: column; gap: 10px; }
+.my-role-card form { gap: 16px; }
+.my-role-card input, .my-role-card textarea { width: 100%; box-sizing: border-box; }
+.my-role-card button { align-self: flex-start; }
+.my-role-card [role="alert"] { color: #b42318; }
+.my-role-card [role="status"] { color: #216044; }

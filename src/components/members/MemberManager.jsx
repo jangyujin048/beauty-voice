@@ -33,8 +33,6 @@ export default function MemberManager() {
   const [fullName, setFullName] = useState("");
   const [cohort, setCohort] = useState("");
   const [level, setLevel] = useState("");
-  const [roleTitle, setRoleTitle] = useState("");
-  const [responsibilities, setResponsibilities] = useState("");
   const [isStoreLeader, setIsStoreLeader] = useState(false);
   const [cohortFilter, setCohortFilter] = useState("");
   const [levelFilter, setLevelFilter] = useState("");
@@ -114,8 +112,6 @@ export default function MemberManager() {
     setFullName("");
     setCohort("");
     setLevel("");
-    setRoleTitle("");
-    setResponsibilities("");
     setIsStoreLeader(false);
   };
   const save = async (event) => {
@@ -133,8 +129,6 @@ export default function MemberManager() {
             fullName,
             cohort,
             level,
-            roleTitle,
-            responsibilities,
             isStoreLeader,
           })
         : await createMember({
@@ -143,8 +137,6 @@ export default function MemberManager() {
             fullName,
             cohort,
             level,
-            roleTitle,
-            responsibilities,
             isStoreLeader,
           });
       setMembers((previous) =>
@@ -261,7 +253,7 @@ export default function MemberManager() {
             <Users size={20} /> 구성원 관리
           </h3>
           <p className="sub">
-            이름·로그인 이메일·소속·기수·레벨·담당 역할을 등록하고 관리합니다.
+            이름·로그인 이메일·소속·기수·레벨을 등록하고 관리합니다.
           </p>
         </div>
         <button
@@ -379,28 +371,8 @@ export default function MemberManager() {
             ))}
           </select>
         </label>
-        <label>
-          담당 역할 (R&amp;R)
-          <input
-            value={roleTitle}
-            onChange={(e) => setRoleTitle(e.target.value)}
-            maxLength={80}
-            disabled={busy}
-            placeholder="예: 교육 담당 · 조직문화 담당"
-          />
-        </label>
         <label className="member-leader-toggle"><input type="checkbox" checked={isStoreLeader} onChange={e=>setIsStoreLeader(e.target.checked)} disabled={busy}/><span>매장 리더<small>매장 조직도에 우선 표시됩니다. 운영진 권한과는 별개입니다.</small></span></label>
-        <label className="member-rr-field">
-          담당 업무
-          <textarea
-            value={responsibilities}
-            onChange={(e) => setResponsibilities(e.target.value)}
-            maxLength={500}
-            rows={3}
-            disabled={busy}
-            placeholder="어떤 일을 담당하는지 작성해주세요 (최대 500자)"
-          />
-        </label>
+        <p className="sub">담당 역할과 업무는 구성원이 My Voice에서 직접 등록·수정합니다.</p>
         <div className="member-actions">
           <button
             type="submit"
@@ -557,8 +529,6 @@ export default function MemberManager() {
                       member.cohort == null ? "" : String(member.cohort),
                     );
                     setLevel(member.level == null ? "" : String(member.level));
-                    setRoleTitle(member.role_title || "");
-                    setResponsibilities(member.responsibilities || "");
                     setIsStoreLeader(Boolean(member.is_store_leader));
                     formRef.current?.scrollIntoView({
                       behavior: "smooth",
