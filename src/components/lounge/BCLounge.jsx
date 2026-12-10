@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Users, ImagePlus, Heart, ArrowLeft, RefreshCw } from "lucide-react";
+import { ChevronDown, Users, ImagePlus, Heart, ArrowLeft, RefreshCw } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import supabase from "../../api/supabase";
 import {
@@ -506,16 +506,18 @@ function Organization({ groups, loading, onSelect }) {
         <p role="status">매장별 구성원을 불러오는 중…</p>
       ) : (
         filtered.map((group) => (
-          <section
+          <details
             key={group.id}
-            className="bcl-org-store"
+            className="bcl-org-store bcl-store-accordion"
             aria-label={group.name}
           >
-            <div className="bcl-store-node">
+            <summary className="bcl-store-node">
               <Users size={22} />
               <h3>{group.name}</h3>
-              <span>{group.members.length}명</span>
-            </div>
+              <span>{term ? `검색 ${group.shown.length}명 / 전체 ${group.members.length}명` : `${group.members.length}명`}</span>
+              <ChevronDown className="bcl-store-chevron" size={20} aria-hidden="true" />
+            </summary>
+            <div className="bcl-store-content">
             {group.shown.length ? (
               <div className="bcl-org-branches" style={{"--bcl-org-cols": Math.min(group.shown.length, 3), "--bcl-org-tablet": Math.min(group.shown.length, 2)}}>
                 {group.shown.map(p => <OrganizationCard key={p.id} person={p} groupId={group.id} onSelect={onSelect}/>)}
@@ -527,7 +529,8 @@ function Organization({ groups, loading, onSelect }) {
                   : "등록된 구성원을 기다리고 있어요."}
               </p>
             )}
-          </section>
+            </div>
+          </details>
         ))
       )}
       {!loading && !groups.length && (

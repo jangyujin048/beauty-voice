@@ -633,3 +633,24 @@
 .bcl-card-expanded button{margin-top:14px;font-size:12px;padding:8px 10px;}
 @media(max-width:600px){.bcl-org-store{padding:18px 14px;}.bcl-card-summary{padding:16px;}}
 @media(prefers-reduced-motion:reduce){.bcl-card-chevron{transition:none;}}
+
+/* Store groups start collapsed; native details supports keyboard and touch. */
+.bcl-org-store.bcl-store-accordion { padding: 0; overflow: hidden; margin-bottom: 14px; border-radius: 18px; }
+.bcl-store-accordion > .bcl-store-node { width: 100%; box-sizing: border-box; margin: 0; padding: 20px 22px; border: 0; border-radius: 0; background: transparent; cursor: pointer; list-style: none; }
+.bcl-store-accordion > summary::-webkit-details-marker { display: none; }
+.bcl-store-accordion > summary::marker { content: ''; }
+.bcl-store-accordion > summary:hover { background: #f6f9fe; }
+.bcl-store-accordion > summary:focus-visible { outline: 2px solid #7698c8; outline-offset: -3px; }
+.bcl-store-accordion > summary h3 { flex: 1; min-width: 0; line-height: 1.5; }
+.bcl-store-accordion > summary > svg { flex-shrink: 0; }
+.bcl-store-accordion > summary > span { background: #edf3fc; }
+.bcl-store-chevron { transition: transform .18s ease; }
+.bcl-store-accordion[open] > summary .bcl-store-chevron { transform: rotate(180deg); }
+.bcl-store-content { padding: 0 22px 22px; border-top: 1px solid #edf1f7; }
+@media(max-width:600px) {
+ .bcl-store-accordion > .bcl-store-node { padding: 16px 14px; gap: 8px; }
+ .bcl-store-accordion > summary h3 { font-size: 14px; }
+ .bcl-store-accordion > summary > span { font-size: 11px; padding: 4px 6px; }
+ .bcl-store-content { padding: 0 14px 16px; }
+}
+@media(prefers-reduced-motion:reduce) { .bcl-store-chevron { transition: none; } }
