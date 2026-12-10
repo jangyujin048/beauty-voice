@@ -14,6 +14,7 @@ import WritePost from "./WritePost";
 
 import { useAuth } from "../../contexts/AuthContext";
 import {
+  getPostById,
   createPost,
   getPosts,
 } from "../../services/postService";
@@ -110,7 +111,7 @@ function BoardMessage({ children }) {
   );
 }
 
-export default function BeautyVoiceBoard() {
+export default function BeautyVoiceBoard({ initialPostId, onPostOpened }) {
   const { user, isLoggedIn } = useAuth();
 
   const [posts, setPosts] = useState([]);
@@ -129,6 +130,16 @@ const [sortType, setSortType] =
   useState(DEFAULT_SORT_TYPE);
 
   const [selectedPost, setSelectedPost] = useState(null);
+  const [pushError,setPushError] = useState("");
+  useEffect(() => {
+    if(!initialPostId) return;
+    let active=true;
+    setPushError("");
+    getPostById(initialPostId).then(post=>{if(active){setSelectedPost(post);onPostOpened?.();}})
+      .catch(()=>{if(active){setPushError("해당 글이 삭제되었거나 열람 권한이 없습니다.");onPostOpened?.();}});
+    return()=>{active=false;};
+  },[initialPostId]);
+
   const [isWriting, setIsWriting] = useState(false);
 
   const loadPosts = useCallback(async ({
@@ -352,6 +363,7 @@ const [sortType, setSortType] =
 
   return (
     <section className="panel">
+      {pushError && <p role="alert">{pushError}</p>}
       <BoardHeader
         title="Beauty Voice"
         description="메이크업 BC의 생각과 경험이 모이는 소통 공간입니다."

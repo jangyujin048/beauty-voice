@@ -94,10 +94,13 @@ function AccessRecheck({ status, onCheck }) {
 function SiteContent() {
   const { user, canReplyOfficial } = useAuth();
   const [tab, setTab] = useState("home");
+  const [pushPostId, setPushPostId] = useState(null);
   useEffect(() => {
     const openPushTab = () => {
       const value = new URLSearchParams(window.location.hash.slice(1)).get('push');
-      if (['home','notice','myVoice','challenge','insight'].includes(value)) {
+      if (['home','notice','myVoice','challenge','insight','voice'].includes(value)) {
+        const post = new URLSearchParams(window.location.hash.slice(1)).get("post");
+        setPushPostId(value === "voice" && /^\d+$/.test(post || "") ? post : null);
         setTab(value);
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -1256,7 +1259,7 @@ async function checkMyReplies(e) {
 )}
 
 {tab === "voice" && (
-  <BeautyVoiceBoard />
+  <BeautyVoiceBoard initialPostId={pushPostId} onPostOpened={() => setPushPostId(null)} />
 )}
 
 {tab === "myVoice" && (

@@ -2,7 +2,7 @@ import supabase from '../api/supabase';
 export const PUSH_OWNER = 'beauty-voice-push-owner';
 export const pushKey = import.meta.env.VITE_WEB_PUSH_PUBLIC_KEY || '';
 let pendingSave = Promise.resolve();
-export const defaults = { notices:true, replies:true, missions:true, insights:true };
+export const defaults = { notices:true, replies:true, missions:true, insights:true, new_voices:false };
 export function supportsPush() {
  return window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
@@ -56,10 +56,10 @@ async function enrollPush(userId, preferences) {
   await sub.unsubscribe(); throw new Error('로그인 계정이 변경됐어요. 다시 로그인한 뒤 알림을 설정해주세요.');
  }
  const json = sub.toJSON();
- const { error } = await supabase.rpc('bv_push_subscribe', {
+ const { error } = await supabase.rpc('bv_push_subscribe_v2', {
   p_endpoint:sub.endpoint, p_p256dh:json.keys.p256dh, p_auth:json.keys.auth,
   p_notices:preferences.notices, p_replies:preferences.replies,
-  p_missions:preferences.missions, p_insights:preferences.insights,
+  p_missions:preferences.missions, p_insights:preferences.insights, p_new_voices:Boolean(preferences.new_voices),
  });
  if (error) { await sub.unsubscribe(); throw new Error('알림 등록에 실패했어요. 잠시 후 다시 시도해주세요.'); }
  localStorage.setItem(PUSH_OWNER,userId);

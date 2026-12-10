@@ -5,7 +5,7 @@ import { defaults, pushKey, supportsPush, pushStatus, savePush, disablePush, cur
 import './push-settings.css';
 const PushContext = createContext(null);
 export function PushProvider({ children }) {
- const { user, canUseSite, isAuthLoading, accessStatus } = useAuth();
+ const { user, canUseSite, canReplyOfficial, isAuthLoading, accessStatus } = useAuth();
  const [preferences,setPreferences] = useState(defaults);
  const [enabled,setEnabled] = useState(false);
  const [busy,setBusy] = useState(false);
@@ -27,7 +27,7 @@ export function PushProvider({ children }) {
     }
     const status = canUseSite ? await pushStatus() : null;
     if (active && generation.current === version) {
-     setEnabled(Boolean(status)); if (status) setPreferences(status);
+     setEnabled(Boolean(status)); if (status) setPreferences({...defaults,...status});
     }
    } catch { if (active) setMessage('알림 설정을 확인하지 못했어요. 다시 시도해주세요.'); }
   }
@@ -42,7 +42,7 @@ export function PushProvider({ children }) {
   const version=generation.current;
   try {
    if (turnOff || !Object.values(preferences).some(Boolean)) await disablePush();
-   else await savePush(user.id,preferences);
+   else await savePush(user.id,{...preferences,new_voices:canReplyOfficial && preferences.new_voices});
    if (generation.current===version) {
     setEnabled(!turnOff && Object.values(preferences).some(Boolean));
     setMessage(turnOff ? '이 기기의 알림을 껐어요.' : '알림 설정을 저장했어요.');
@@ -50,7 +50,7 @@ export function PushProvider({ children }) {
   } catch(error) { if (generation.current===version) setMessage(error.message); }
   finally { lock.current=false; setBusy(false); }
  }
- return <PushContext.Provider value={{ preferences,setPreferences,enabled,busy,message,change,canUseSite }}>{children}</PushContext.Provider>;
+ return <PushContext.Provider value={{ preferences,setPreferences,enabled,busy,message,change,canUseSite,canReplyOfficial }}>{children}</PushContext.Provider>;
 }
 export default function PushSettings() {
  const ctx=useContext(PushContext);
@@ -64,8 +64,8 @@ export default function PushSettings() {
     <p>이 기기에서 받을 알림을 선택해주세요.</p>
     <fieldset disabled={ctx.busy}>
      <legend className="push-sr-only">알림 종류</legend>
-     {Object.entries({notices:'공지사항',replies:'내 글의 운영진 답변',missions:'내 매장 뷰티 미션',insights:'내 매장 BC 인사이트'}).map(([key,label])=>
-      <label key={key}><input type="checkbox" checked={ctx.preferences[key]} onChange={event=>ctx.setPreferences({...ctx.preferences,[key]:event.target.checked})}/>{label}</label>)}
+     {Object.entries({notices:'공지사항',replies:'내 글의 운영진 답변',missions:'내 매장 뷰티 미션',insights:'내 매장 BC 인사이트',...(ctx.canReplyOfficial ? {new_voices:'새 Beauty Voice 글 (운영진)'} : {})}).map(([key,label])=>
+      <label key={key}><input type="checkbox" checked={Boolean(ctx.preferences[key])} onChange={event=>ctx.setPreferences({...ctx.preferences,[key]:event.target.checked})}/>{label}</label>)}
     </fieldset>
     <button type="button" onClick={()=>ctx.change()} disabled={ctx.busy}>{ctx.busy?'저장 중…':ctx.enabled?'설정 저장':'알림 받기'}</button>
     {ctx.enabled && <button type="button" className="push-off" onClick={()=>ctx.change(true)} disabled={ctx.busy}>이 기기 알림 끄기</button>}

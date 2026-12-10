@@ -24,3 +24,9 @@ assert.equal(shown[0][1].body,'내 글에 운영진 답변이 도착했어요.')
 events.notificationclick({notification:{close(){},data:{tab:'https://evil.example'}},waitUntil:p=>promise=p});await promise;
 assert.equal(opened,'https://beauty.example/#push=home');
 console.log('PASS: worker authentication, endpoint allowlist, expired endpoints, retry classification, generic payload, SW safe routing and no caching');
+
+events.push({data:{json:()=>({kind:'new_voice',id:'999',post_id:'101',body:'PRIVATE'})},waitUntil:p=>promise=p});await promise;
+const notification=shown.at(-1)[1];assert.equal(notification.data.post,'101');assert.ok(!notification.body.includes('PRIVATE'));
+events.notificationclick({notification:{close(){},data:notification.data},waitUntil:p=>promise=p});await promise;
+assert.equal(opened,'https://beauty.example/#push=voice&post=101');
+console.log('PASS: new voice notification safely routes to its post');

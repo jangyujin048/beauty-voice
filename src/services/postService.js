@@ -172,3 +172,9 @@ export async function deletePost(postId) {
     throw error;
   }
 }
+
+export async function getPostById(id) {
+ const {data,error}=await supabase.from("beauty_voice_posts").select("*").eq("id",id).single();
+ if(error) throw error;
+ return data;
+}

@@ -68,4 +68,27 @@ await db.exec('reset role');assert.equal(await val('select count(*)::int from bv
 await login(a);await val('select bv_push_unsubscribe($1)',[endpoint(1)]);
 await db.exec('reset role');assert.equal(await val('select count(*)::int from bv_push_subscriptions'),2);
 assert.deepEqual(await recipients('reply'),[]);
-await db.close();console.log('PASS: SQL idempotency, historical silence, membership, owner isolation, endpoint validation, four recipient scopes, future schedule, leases, revocation, retries and unsubscribe cascade');
+
+await db.exec('reset role');
+const upgrade=await readFile(new URL('../supabase/migrations/20261210_admin_voice_push.sql',import.meta.url),'utf8');
+await db.exec(upgrade);await db.exec(upgrade);
+assert.equal(await val("select count(*)::int from bv_push_deliveries where kind='new_voice'"),0);
+const opt=async(n,on)=>val('select bv_push_subscribe_v2($1,$2,$3,true,true,true,true,$4)',[endpoint(n),'B'.repeat(87),'A'.repeat(22),on]);
+await db.exec("insert into admin_users values('admin@example.com')");
+await login(admin);await opt(0,true);
+await login(b);await opt(2,true);
+assert.equal((await q('select * from bv_push_status($1)',[endpoint(2)]))[0].new_voices,false);
+await db.exec(`reset role;insert into beauty_voice_posts values(101,'${admin}'),(102,'${b}');`);
+assert.deepEqual(await recipients('101'),[admin]);assert.deepEqual(await recipients('102'),[admin]);
+await db.exec("update beauty_voice_posts set user_id=user_id where id=101");
+assert.equal(await val("select count(*)::int from bv_push_deliveries where source_id='101'"),1);
+const sid=await val('select id from bv_push_subscriptions where user_id=$1',[admin]);
+assert.equal(await val("select bv_push_allowed($1,'new_voice','101')",[sid]),true);
+await db.exec("delete from admin_users");
+assert.equal(await val("select bv_push_allowed($1,'new_voice','101')",[sid]),false);
+await db.exec("insert into admin_users values('admin@example.com');update beauty_voice_members set is_active=false where email='admin@example.com'");
+assert.equal(await val("select bv_push_allowed($1,'new_voice','101')",[sid]),false);
+await db.exec("update beauty_voice_members set is_active=true where email='admin@example.com'");
+await login(admin);await opt(0,false);await db.exec('reset role');
+assert.equal(await val("select bv_push_allowed($1,'new_voice','101')",[sid]),false);
+await db.close();console.log('PASS: existing push behavior plus new voice opt-in, self-authored delivery, no ordinary recipients, no edit/history delivery, revoked/paused/opt-out denial');

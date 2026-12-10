@@ -34,7 +34,7 @@ export function makeHandler({ db, send, secret }) {
     if(item && validEndpoint(item.endpoint)) {
      try {
       await send({endpoint:item.endpoint,keys:{p256dh:item.p256dh,auth:item.auth}},
-       JSON.stringify({kind:item.kind,id:String(job.id)}),{TTL:300,urgency:'normal',timeout:10000});
+       JSON.stringify({kind:item.kind,id:String(job.id),...(item.kind === "new_voice" ? {post_id:item.source_id} : {})}),{TTL:300,urgency:'normal',timeout:10000});
       result='sent'; sent++;
      } catch(error) {
       const code=Number(error.statusCode);

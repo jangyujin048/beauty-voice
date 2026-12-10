@@ -10,7 +10,7 @@ const registration={pushManager:{getSubscription:async()=>sub,subscribe:async op
  sub={endpoint:'https://fcm.googleapis.com/x',options, toJSON:()=>({keys:{p256dh:'B'.repeat(87),auth:'A'.repeat(22)}}),unsubscribe:async()=>{operations.push('unsubscribe');unsubscribed++;sub=null;return true;}};return sub;
 }},getNotifications:async()=>[{close(){operations.push('close');}}]};
 const rpc=async(name)=>{
- if(name==='bv_push_subscribe'){await new Promise(r=>setTimeout(r,10));operations.push('enroll');saved=true;return {data:'id'};}
+ if(name==='bv_push_subscribe_v2'){await new Promise(r=>setTimeout(r,10));operations.push('enroll');saved=true;return {data:'id'};}
  if(name==='bv_push_unsubscribe'){if(failDelete)return {error:1};operations.push('remove');saved=false;return {};}
  if(name==='bv_push_status')return {data:saved?[{notices:true,replies:true,missions:true,insights:true}]:[]};
 };

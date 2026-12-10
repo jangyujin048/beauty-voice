@@ -2,6 +2,7 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 const messages = {
+ new_voice: ['새로운 Beauty Voice가 등록됐어요. 내용을 확인해주세요.', 'voice'],
  notice: ['새로운 공지사항이 등록됐어요.', 'notice'],
  reply: ['내 글에 운영진 답변이 도착했어요.', 'myVoice'],
  mission: ['새로운 뷰티 미션이 등록됐어요.', 'challenge'],
@@ -14,14 +15,15 @@ self.addEventListener('push', event => {
  event.waitUntil(self.registration.showNotification('Beauty Voice', {
   body, icon:'/icons/bv-192.png', badge:'/icons/bv-192.png',
   tag: typeof data.id === 'string' ? `bv-${data.id}` : 'bv-news',
-  data: { tab },
+  data: { tab, post: data.kind === 'new_voice' && /^\d+$/.test(String(data.post_id || '')) ? String(data.post_id) : null },
  }));
 });
 self.addEventListener('notificationclick', event => {
  event.notification.close();
- const allowed = ['notice','myVoice','challenge','insight','home'];
+ const allowed = ['notice','myVoice','challenge','insight','home','voice'];
  const tab = allowed.includes(event.notification.data?.tab) ? event.notification.data.tab : 'home';
- const url = new URL(`/#push=${tab}`, self.location.origin).href;
+ const post = tab === 'voice' && /^\d+$/.test(String(event.notification.data?.post || '')) ? `&post=${event.notification.data.post}` : '';
+ const url = new URL(`/#push=${tab}${post}`, self.location.origin).href;
  event.waitUntil((async () => {
   const clients = await self.clients.matchAll({ type:'window', includeUncontrolled:true });
   for (const client of clients) {
