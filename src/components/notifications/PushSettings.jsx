@@ -69,6 +69,7 @@ export default function PushSettings() {
     </fieldset>
     <button type="button" onClick={()=>ctx.change()} disabled={ctx.busy}>{ctx.busy?'저장 중…':ctx.enabled?'설정 저장':'알림 받기'}</button>
     {ctx.enabled && <button type="button" className="push-off" onClick={()=>ctx.change(true)} disabled={ctx.busy}>이 기기 알림 끄기</button>}
+    <p>미션 알림에는 종료 7·3·1일 전 오전 10시 미참여자 안내가 포함돼요.</p>
     <p>운영진은 모든 매장 알림을 받습니다. 로그아웃하면 이 기기 알림이 해제돼요.</p>
    </>}
   <p role="status">{ctx.message}</p>

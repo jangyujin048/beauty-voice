@@ -2,6 +2,9 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 const messages = {
+ mission_7: ['뷰티 미션 종료까지 7일 남았어요. 아직 참여하지 않았다면 함께해주세요!', 'challenge'],
+ mission_3: ['뷰티 미션 종료까지 3일 남았어요. 아직 참여하지 않았다면 함께해주세요!', 'challenge'],
+ mission_1: ['뷰티 미션 종료까지 1일 남았어요. 아직 참여하지 않았다면 함께해주세요!', 'challenge'],
  new_voice: ['새로운 Beauty Voice가 등록됐어요. 내용을 확인해주세요.', 'voice'],
  notice: ['새로운 공지사항이 등록됐어요.', 'notice'],
  reply: ['내 글에 운영진 답변이 도착했어요.', 'myVoice'],

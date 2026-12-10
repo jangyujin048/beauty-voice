@@ -30,3 +30,11 @@ const notification=shown.at(-1)[1];assert.equal(notification.data.post,'101');as
 events.notificationclick({notification:{close(){},data:notification.data},waitUntil:p=>promise=p});await promise;
 assert.equal(opened,'https://beauty.example/#push=voice&post=101');
 console.log('PASS: new voice notification safely routes to its post');
+for (const days of [7,3,1]) {
+ events.push({data:{json:()=>({kind:`mission_${days}`,id:`reminder-${days}`})},waitUntil:p=>promise=p});await promise;
+ const reminder=shown.at(-1)[1];
+ assert.ok(reminder.body.includes(`${days}일`));
+ events.notificationclick({notification:{close(){},data:reminder.data},waitUntil:p=>promise=p});await promise;
+ assert.equal(opened,'https://beauty.example/#push=challenge');
+}
+console.log('PASS: 7/3/1-day reminder wording and mission navigation');
