@@ -1439,6 +1439,9 @@ export default function AdminChallengeManager() {
                             color:
                               "#43679B",
                             fontSize: 12,
+                            whiteSpace: "pre-wrap",
+                            overflowWrap: "anywhere",
+                            lineHeight: 1.65,
                           }}
                         >
                           💬{" "}

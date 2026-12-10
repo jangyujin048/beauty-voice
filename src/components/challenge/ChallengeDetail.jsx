@@ -478,6 +478,8 @@ const newComment =
               background:
                 "#faf7ff",
               lineHeight: 1.65,
+              whiteSpace: "pre-wrap",
+              overflowWrap: "anywhere",
               fontWeight: 700,
             }}
           >
