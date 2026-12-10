@@ -3821,3 +3821,25 @@ textarea { min-height: 160px; resize: vertical; }
  .my-role-footer { flex-direction: column; align-items: stretch; gap: 12px; }
  .my-role-card .my-role-save { width: 100%; }
 }
+
+/* Keep expanded settings reachable inside the mobile drawer, including iOS PWA. */
+@media (max-width: 900px) {
+  .mobileMenuBackdrop {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .mobileMenuSheet {
+    box-sizing: border-box;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  .mobileMenuSheet > * { flex-shrink: 0; }
+}
