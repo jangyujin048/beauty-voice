@@ -388,6 +388,7 @@ function Detail({ person, me, isAdmin, onBack, onRefresh, onEdit }) {
             </label>
             <textarea
               id="bcl-comment"
+              placeholder="동료에게 인사를 남겨주세요 😊"
               required
               maxLength={500}
               rows={3}
